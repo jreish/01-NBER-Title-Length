@@ -1,0 +1,23 @@
+# Raw data
+data/raw/*.dta
+data/raw/*.csv
+data/raw/*.parquet
+data/raw/*.xlsx
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Stata
+*.log
+*.smcl
+
+# Keep empty folders
+!**/.gitkeep
+.DS_Store
