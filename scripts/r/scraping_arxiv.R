@@ -36,7 +36,7 @@ PER_PAGE       <- 100          # requests per API call; max 2000
 SLEEP_SECONDS  <- 3            # pause between requests — be a polite scraper
 SORT_BY        <- "submittedDate"
 SORT_ORDER     <- "descending"
-OUTPUT_CSV     <- "arxiv_all_disciplines.csv"
+OUTPUT_CSV     <- "~/Desktop/projects/01_NBER_Title_Length/data/raw/arxiv_all_disciplines.csv"
 
 API_BASE <- "http://export.arxiv.org/api/query"
 NS       <- c(
@@ -180,11 +180,19 @@ scrape_page <- function(cat, start) {
         start, PER_PAGE, SORT_BY, SORT_ORDER
     )
 
-    resp <- GET(
-        url     = url,
-        add_headers(`User-Agent` = "Mozilla/5.0 (compatible; R scraper; research use)"),
-        timeout(30)
+    resp <- tryCatch(
+        GET(
+            url     = url,
+            add_headers(`User-Agent` = "Mozilla/5.0 (compatible; R scraper; research use)"),
+            timeout(60)
+        ),
+        error = function(e) {
+            warning(sprintf("[%s] page start=%d connection error — skipping. (%s)", cat, start, conditionMessage(e)))
+            NULL
+        }
     )
+
+    if (is.null(resp)) return(NULL)
 
     if (http_error(resp)) {
         warning(sprintf("[%s] page start=%d failed (HTTP %d) — skipping.", cat, start, status_code(resp)))
